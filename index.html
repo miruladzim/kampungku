@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Kampungku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">
+<link rel="preload" as="script" href="js/jiran.js">
+<link rel="preload" as="script" href="js/world.js">
+<link rel="preload" as="script" href="js/actors.js">
+<link rel="preload" as="script" href="js/garden.js">
+<link rel="preload" as="script" href="js/house.js">
+<link rel="preload" as="script" href="js/kalendar.js">
+<link rel="preload" as="script" href="js/rumahtok.js">
+<link rel="preload" as="script" href="js/story.js">
+<link rel="preload" as="script" href="js/cerita.js">
+<link rel="preload" as="script" href="js/hati.js">
+<link rel="preload" as="script" href="js/simpan.js">
+<link rel="preload" as="script" href="js/babak.js">
+<link rel="preload" as="script" href="js/music.js">
+<link rel="preload" as="script" href="js/look.js">
+<link rel="preload" as="script" href="js/game.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fffdf3;--ink:#24402f;--soft:#5d7263;--red:#d93a45;--leaf:#5f9a2f;--line:#dfe3cc}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#8dbb45;color:var(--ink);font:600 16px/1.3 "Baloo 2","Trebuchet MS",system-ui,sans-serif}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;outline-offset:-4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.card{background:var(--paper);border-radius:16px;box-shadow:0 3px 0 rgba(36,64,47,.22)}
+#hud>*{position:fixed}
+#left{top:16px;left:16px;width:236px;display:grid;gap:8px}
+#clock{display:flex;gap:10px;align-items:center;padding:8px 14px 8px 10px}
+#clock svg{width:44px;height:44px;flex:none}
+#time{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#when{color:var(--soft);font-size:14px}
+#hati{position:relative;display:flex;gap:9px;align-items:center;padding:8px 12px}#hati svg{width:24px;height:24px;flex:none}#hati>div{flex:1}.hrow{display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:1.2}.hrow span{color:var(--soft)}
+#hatiTrack{height:10px;margin-top:4px;border-radius:6px;background:#dfe3cc;overflow:hidden}#hatiBar{display:block;height:100%;border-radius:6px;transition:width .6s,background .6s}
+#hatiNow{position:absolute;right:-6px;top:-10px;padding:1px 9px;border-radius:10px;color:#fff;font-weight:800;opacity:0;pointer-events:none}#hatiNow.up{background:var(--leaf)}#hatiNow.down{background:var(--red)}#hatiNow.go2{animation:hn 2s}@keyframes hn{0%{opacity:0;transform:translateY(10px)}15%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+#sebab{list-style:none;margin:0;padding:0;display:grid;gap:4px}#sebab b{display:inline-block;min-width:34px}#sebab .up b{color:var(--leaf)}#sebab .down b{color:var(--red)}#sebab:empty::after{content:"Belum ada apa-apa lagi.";color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acts button{min-height:44px;padding:0 14px;border-radius:11px;background:#eef1dd;font-size:15px}.acts .ok{background:var(--ink);color:var(--paper)}.acts .bad{background:#f7dcd8;color:#8f1f29}#talk em{display:block;font-style:normal;font-weight:500;color:var(--soft);font-size:16px;margin-bottom:4px}
+.mark.ask{width:34px;height:34px;display:grid;place-items:center;background:var(--red);color:#fff;font-size:22px;font-weight:800;padding:0}.mark.ask[hidden]{display:none!important}
+#tasks{padding:5px}#tList{list-style:none;margin:0;padding:0}#tasks #tHead{gap:8px;font-weight:700}#tHead span{flex:1}#tCount{color:var(--soft);font-size:14px}#tHead svg{width:22px;height:22px;transition:transform .2s}#tHead[aria-expanded=false] svg{transform:rotate(180deg)}#tasks .req{background:#fbe9c4}#tasks .req i{border-color:var(--red)}
+#tasks button{display:flex;gap:9px;align-items:center;width:100%;min-height:38px;padding:3px 8px;text-align:left;border-radius:10px;font-size:15px}
+#tasks button:hover{background:#eef3d8}
+#tasks i{width:18px;height:18px;flex:none;border:2.5px solid var(--ink);border-radius:6px}
+#tasks .done{color:var(--soft)}#tasks .done i{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 2.5px var(--paper)}
+#menu{top:16px;right:16px;display:flex;gap:8px}
+#menu button{width:58px;height:62px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:13px}
+#menu svg{width:28px;height:28px}
+#menu button[aria-pressed=true]{background:#e4efbf}
+#cam{top:90px;right:16px;display:grid;padding:4px}#cam button{width:46px;height:44px;display:grid;place-items:center;border-radius:11px}#cam button:hover{background:#eef3d8}#cam svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#sky{right:16px;bottom:16px;width:min(330px,calc(100vw - 32px));padding:12px 14px 14px}
+#sky label{display:flex;justify-content:space-between;font-size:15px}
+#sky output{color:var(--soft)}
+#hour{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:2px 0 8px;background:none;cursor:pointer}
+#hour::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#1b2d5c 20%,#ff9f6b 28%,#6cc3f0 38%,#6cc3f0 68%,#ff8a55 78%,#1b2d5c 86%)}
+#hour::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#1b2d5c 20%,#ff9f6b 28%,#6cc3f0 38%,#6cc3f0 68%,#ff8a55 78%,#1b2d5c 86%)}
+#hour::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:var(--paper);border:5px solid var(--red)}
+#hour::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:5px solid var(--red)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.row button{min-height:44px;border-radius:11px;background:#eef1dd;font-size:15px}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#flow,#cine{margin-top:6px;width:100%;min-height:44px;border-radius:11px;background:#eef1dd;font-size:15px}
+#hint{left:50%;bottom:22px;transform:translateX(-50%);padding:9px 18px;text-align:center;max-width:calc(100vw - 32px)}
+#pull{left:50%;bottom:26px;transform:translateX(-50%);min-width:170px;min-height:62px;padding:0 28px;border-radius:20px;background:var(--red);color:#fff;font-size:26px;font-weight:800;box-shadow:0 5px 0 #97202a}
+#talk{left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));padding:14px 18px 16px;text-align:left;font-size:19px;line-height:1.25}
+#talk b{display:block;color:var(--red);font-size:16px}#talk span{display:block;color:var(--soft);font-size:16px;font-weight:500;margin-top:4px}
+#catch{left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));padding:18px;text-align:center}
+#catch h2{margin:4px 0 0;font-size:28px;font-weight:800;line-height:1.1}#catch p{margin:2px 0 12px;color:var(--soft)}
+#catch .fish{background:#bfe3df;border-radius:12px;padding:16px}
+.go{min-height:48px;padding:0 24px;border-radius:14px;background:var(--red);color:#fff;font-size:18px;font-weight:700}
+#book,#shop,#cerita,#radio,#kal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 20px}
+#book header,#shop header,#cerita header,#radio header,#kal header{display:flex;justify-content:space-between;align-items:center}#book h2,#shop h2,#cerita h2,#radio h2,#kal h2{margin:0;font-size:28px;font-weight:800}
+#book header button,#shop header button,#cerita header button,#radio header button,#kal header button{width:44px;height:44px;font-size:26px;border-radius:12px;background:#eef1dd}
+#book ul,#shop ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+#book li,#shop li{background:#eaf2e4;border-radius:12px;padding:12px;line-height:1.2}#book li small,#shop li small{display:block;color:var(--soft);font-size:14px;font-weight:500}
+#shop{width:min(760px,calc(100vw - 32px))}#shop li{display:grid;justify-items:center;text-align:center;gap:2px}#shop img{width:112px;height:112px}#shop p{margin:2px 0 0;color:var(--soft)}
+#shop ul{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+.buy{margin-top:6px;width:100%;min-height:44px;border-radius:11px;background:var(--red);color:#fff;font-weight:700}
+button:disabled{background:#dcdfcd!important;color:#7b8878!important;cursor:default}
+#homebar{left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:8px;padding:8px;max-width:calc(100vw - 20px)}
+.home:not(.arrange) #homebar{display:flex}
+#homebar button,#tools button{min-height:46px;padding:0 16px;border-radius:11px;background:#eef1dd;font-size:16px;line-height:1.1}
+#homebar #hArrange,#tools #aDone{background:var(--ink);color:var(--paper)}
+#arrangebar{left:50%;bottom:14px;transform:translateX(-50%);display:none;width:min(640px,calc(100vw - 20px));padding:10px}
+.arrange #arrangebar{display:block}
+#stored{display:flex;gap:6px;overflow-x:auto;min-height:92px;align-items:center}
+#stored button{flex:none;width:104px;height:92px;display:grid;justify-items:center;align-content:center;border-radius:11px;background:#eaf2e4;font-size:13px;line-height:1.1}#stored img{width:58px;height:58px}#stored p{margin:0 8px;color:var(--soft)}
+#tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#tools button{flex:1 1 auto}
+.home #hint{bottom:98px}.arrange #hint{bottom:200px}.arrange #menu,.arrange #hati,.telling #talk,.arrange #tasks,.arrange #sky{display:none}
+#gardenbar{left:50%;bottom:16px;transform:translateX(-50%);display:none;gap:8px;padding:8px;align-items:stretch;max-width:calc(100vw - 20px)}
+.garden #gardenbar{display:flex}#seeds,#gacts{display:flex;gap:6px}
+#gardenbar button{min-height:56px;padding:4px 12px;border-radius:11px;background:#eef1dd;font-size:15px;line-height:1.1;text-align:left}
+#seeds button{display:flex;align-items:center;gap:6px;padding-left:6px}#seeds img{width:44px;height:44px}#seeds small{display:block;color:var(--soft);font-size:13px;font-weight:500}
+#seeds button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#seeds button[aria-pressed=true] small{color:#c9d6bd}
+#gardenbar #gSell{background:var(--red);color:#fff}.garden #hint{bottom:106px}
+h3{margin:18px 0 6px;font-size:18px}#cerita p,#radio p{margin:0 0 10px;color:var(--soft);font-weight:500}#radio{width:min(420px,calc(100vw - 32px))}
+#board{list-style:none;margin:0;padding:12px 16px;border-radius:12px;background:#2c4a3a;color:#f3f1e2;font-size:18px}#board li{display:flex;justify-content:space-between;padding:3px 0}#board .wrong{opacity:.6;text-decoration:line-through}
+#tryout{display:flex;flex-wrap:wrap;gap:6px}#tryout button{min-height:44px;padding:0 14px;border-radius:11px;background:#eef1dd;font-size:15px}
+#achs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}#achs li{padding:9px 12px;border-radius:12px;background:#eef1dd;color:#7b8878;line-height:1.2}#achs small{display:block;font-size:13px;font-weight:500}#achs .got{background:var(--leaf);color:#fff}
+#stations{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}#stations a{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:center;min-height:58px;padding:8px 12px;border-radius:12px;background:#eef1dd;color:inherit;text-decoration:none}#stations i{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:9px solid var(--ink)}#stations small{color:var(--soft);font-weight:500}
+#opts{display:grid;gap:7px}#opts button{min-height:48px;padding:8px 16px;border-radius:12px;background:#eef1dd;text-align:left;font-size:17px;line-height:1.2}#opts button:hover:not(:disabled){background:#dfe9bd}#opts small{display:block;color:var(--soft);font-size:14px;font-weight:500}
+.telling #hint,.telling #homebar,.telling #gardenbar,.telling #sky,.telling #tasks,.telling #menu,.telling #cam,.fire #gardenbar,.fire #homebar,.fire #tasks,.fire #sky{display:none!important}
+#firebar{left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:10px 12px;width:min(480px,calc(100vw - 20px))}#firebar>div{flex:1}#hpBar{height:14px;margin-top:4px;border-radius:8px;background:#dfe3cc;overflow:hidden}#hp{display:block;height:100%;background:var(--red)}.fire #hint{bottom:112px}
+#toast{z-index:7;top:18px;left:50%;transform:translateX(-50%);padding:10px 20px;background:var(--ink);color:var(--paper);text-align:center;max-width:calc(100vw - 32px)}
+#ending{z-index:8;inset:0;display:grid;place-items:center;padding:16px;background:rgba(18,50,38,.45)}#ending>div{width:min(560px,100%);max-height:100%;overflow:auto;padding:26px;text-align:center}#ending h2{margin:0;font-size:clamp(34px,7vw,52px);line-height:1;font-weight:800}#ending p{font-size:20px;line-height:1.35;margin:14px 0}#ending ul{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#ending li{background:#eaf2e4;border-radius:12px;padding:10px;color:var(--soft);font-size:15px;line-height:1.2}#ending li b{display:block;color:var(--ink);font-size:18px}
+.bar{position:fixed;left:0;right:0;top:0;height:0;background:#0b0f0d;transition:height .6s;pointer-events:none}.bar+.bar{top:auto;bottom:0}
+/* Dialogue lives inside the bottom film bar */
+.telling .bar,.chat .bar{height:52px}.telling .bar+.bar,.chat .bar+.bar{height:0}
+#hud>#story,#hud>#talk{z-index:6;left:0;right:0;bottom:0;transform:none;width:auto;max-height:62vh;overflow:auto;border-radius:0;box-shadow:none;background:#0b0f0d;color:#f6f3e6;padding:16px max(20px,calc(50vw - 440px)) max(18px,env(safe-area-inset-bottom,0px));animation:up .35s}
+@keyframes up{from{transform:translateY(100%)}}
+#story>b,#talk>b{color:#ffb43a!important;font-size:17px;display:block}#story p,#talk{font-size:20px;line-height:1.32}#story p{margin:2px 0 14px;max-width:70ch}#talk em{color:#a9b5a8}
+#hud #opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}#hud #opts button,#hud .acts button{background:#1d2622;color:#f6f3e6;border:1.5px solid #46554c}#hud #opts button:hover:not(:disabled),#hud .acts button:hover{background:#2c3a33;border-color:#ffb43a}#opts small{color:#b3c0b1}#hud #opts button:disabled{background:#141a17!important;color:#7d8a80!important;border-color:#28322d}#hud .acts .bad{color:#ff9d92;border-color:#6b3a36}#hud .acts .ok{border-color:#ffb43a}
+.telling #left,.chat #left{top:0;left:0;width:auto;height:52px;display:flex;align-items:center;padding:0 16px}.telling #clock,.chat #clock,.chat #tasks{display:none}.telling #hati,.chat #hati{background:none;box-shadow:none;padding:0;width:210px;color:#f6f3e6}.telling .hrow span,.chat .hrow span{color:#a9b5a8}.telling #hatiTrack,.chat #hatiTrack{background:#2c3a33}.telling #hatiNow,.chat #hatiNow{right:-46px;top:6px}
+.chat #hint,.chat #gardenbar,.chat #homebar,.chat #sky,.chat #menu,.chat #cam{display:none!important}.telling #toast,.chat #toast{top:6px}
+#flip{position:relative;width:50px;height:56px;flex:none;perspective:220px}.page{position:absolute;inset:0;display:grid;grid-template-rows:15px 1fr 12px;justify-items:center;align-items:center;border-radius:8px;background:#fff;box-shadow:0 2px 0 #cfd2bd,0 0 0 1px #dfe3cc;overflow:hidden;line-height:1}.page small{width:100%;height:100%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:11px;font-weight:700}.page b{font-size:24px;font-weight:800}.page i{font-style:normal;font-size:9.5px;color:var(--soft);padding-bottom:3px}
+.leaf{transform-origin:50% 0;backface-visibility:hidden;animation:flip .9s ease-in forwards}@keyframes flip{to{transform:rotateX(-105deg);opacity:.6}}
+#kal{width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px}#kGrid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}#kGrid li{min-height:44px;padding:4px 0;border-radius:9px;line-height:1.1}#kGrid .h{min-height:0;font-size:13px;color:var(--soft)}#kGrid b{font-size:17px}#kGrid i{display:block;font-style:normal;font-size:11px}#kGrid .past{color:#9aa69b}#kGrid .log{background:#eaf2e4}#kGrid .gaji{background:#fbe9c4}#kGrid .kenduri{background:#d9ecc0}#kGrid .now{background:var(--red);color:#fff}
+#kLog{list-style:none;margin:0;padding:0;font-weight:500}#kLog b{display:inline-block;min-width:62px}
+.rapat{font-style:normal;margin-left:10px;letter-spacing:2px;color:#ff6b74}
+#saved{z-index:5;left:16px;bottom:16px;padding:4px 14px;border-radius:10px;background:var(--paper);font-size:14px;opacity:0;pointer-events:none}#saved.go3{animation:hn 2.4s}#fresh{margin-top:12px;color:var(--ink)}#newGame{display:grid;justify-items:start}
+#skip{display:none;z-index:7;right:14px;bottom:4px;min-height:44px;padding:0 16px;color:#f6f3e6;font-size:16px}.cut #skip{display:block}
+.cut .bar{height:52px}.cut #left>*,.cut #menu,.cut #cam,.cut #sky,.cut #hint,.cut #homebar,.cut #gardenbar{display:none!important}
+#fade{position:fixed;inset:0;z-index:9;background:#0d1a14;opacity:0;pointer-events:none;transition:opacity .7s}#fade.on{opacity:1}
+.tabs{display:flex;gap:6px;margin-top:10px}.tabs button{min-height:44px;padding:0 18px;border-radius:11px;background:#eef1dd}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#right{text-align:right;line-height:1.15}#right span{display:block;color:var(--soft);font-size:13px;white-space:nowrap}#money{white-space:nowrap}
+.no{min-height:48px;padding:0 18px;border-radius:14px;background:#eef1dd}
+.fish svg{display:block;width:100%;height:auto}.unseen svg{filter:brightness(0);opacity:.22}
+.tag{position:fixed;left:0;top:0;padding:1px 9px;border-radius:9px;background:var(--paper);font-size:14px;pointer-events:none;white-space:nowrap}
+.mark{position:fixed;left:0;top:0;width:30px;height:30px;padding:4px;border-radius:50%;background:var(--paper);box-shadow:0 2px 0 rgba(36,64,47,.25);pointer-events:none}.mark svg{display:block}
+.pop{white-space:nowrap;position:fixed;left:0;top:0;pointer-events:none;font-size:30px;font-weight:800;color:#fff;-webkit-text-stroke:5px var(--red);paint-order:stroke fill}
+#title{position:fixed;inset:0;display:grid;align-content:end;justify-items:start;padding:clamp(20px,5vw,64px);pointer-events:none;color:#fff;background:linear-gradient(20deg,rgba(18,50,38,.72),rgba(18,50,38,0) 58%)}
+#title h1{margin:0;font-size:clamp(60px,12vw,132px);font-weight:800;line-height:.86;letter-spacing:-.03em}
+#title p{margin:14px 0 20px;font-size:clamp(17px,2vw,21px);max-width:34ch;font-weight:500}
+#title label{font-weight:700;font-size:18px;margin-bottom:6px}#who{display:flex;flex-wrap:wrap;gap:10px;pointer-events:auto}#nama{width:min(260px,72vw);min-height:58px;padding:0 18px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);font-size:22px;font-weight:700}#nama::placeholder{color:#8a9a8c;font-weight:500}#namaHint{min-height:26px;margin-top:8px;font-weight:700}
+#title button{pointer-events:auto;min-height:58px;padding:0 32px;font-size:22px;border-radius:18px;box-shadow:0 5px 0 #97202a}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#8dbb45;font-size:20px}
+#load div{width:min(260px,70vw);height:12px;margin:14px auto 0;border-radius:8px;background:rgba(36,64,47,.2);overflow:hidden}#load i{display:block;width:8%;height:100%;border-radius:8px;background:var(--red);transition:width .3s}
+.photo #hud,.photo .tag,.photo .mark{display:none}
+.noui .tag,.noui .mark,.noui #hint,.noui #toast,.noui #saved,.noui #menu,.noui #sky,.noui #homebar,.noui #gardenbar,.noui:not(.telling):not(.chat) #left,.noui #cam button:not(#bHide){display:none!important}
+.noui #cam{background:rgba(255,253,243,.55);box-shadow:none}#slash{display:none}.noui #slash{display:inline}
+@media(max-width:760px){
+ #left{top:10px;left:10px;width:186px}#tasks button{font-size:14px;min-height:36px}#menu{top:10px;right:10px;display:grid;gap:6px}#menu button{width:52px;height:54px}
+ #tasks button{min-height:32px}#clock{gap:7px;padding:7px 10px 7px 8px}#flip{width:42px;height:50px}.page b{font-size:21px}#time{font-size:19px}#when{font-size:12px}#money{font-size:14px}
+ #cam{top:314px;right:10px;padding:3px}
+ #homebar button{padding:0 10px;font-size:15px}.arrange #hint{bottom:192px}
+ #sky{bottom:10px;right:10px;width:calc(100vw - 20px)}
+}
+@media(max-width:700px){#gardenbar{width:calc(100vw - 20px);display:none;flex-wrap:wrap}#seeds,#gacts{flex:1 1 100%}#seeds button,#gacts button{flex:1 1 0}#gacts button{min-height:46px;text-align:center}.garden #hint{bottom:158px}}
+@media(max-width:480px){#seeds img{width:32px;height:32px}#seeds button{gap:3px;padding:4px 4px;font-size:14px}#homebar{width:calc(100vw - 20px)}#homebar button{flex:1;padding:4px 6px}#tools button{padding:0 10px}.arrange #hint{bottom:244px}.arrange #hint,.home #hint{width:calc(100vw - 32px)}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Kampung dari pandangan atas. Klik tanah untuk berjalan, atau guna senarai tugasan."></canvas>
+<div id="tags"></div>
+<div class="bar"></div><div class="bar"></div>
+<div id="hud" hidden>
+  <div id="left">
+    <div id="clock" class="card"><button id="flip"><span class="page"></span></button><div style="flex:1"><div id="time">8:30</div><div id="when">Pagi, cerah</div></div><div id="right"><b id="money"></b><span id="day"></span></div></div>
+    <div id="hati" class="card" title="Hati kampung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 3.500-3 7-10 13z" fill="#d93a45"/></svg><div><div class="hrow"><span>Hati kampung</span><b id="hatiName"></b></div><div id="hatiTrack"><i id="hatiBar"></i></div></div><span id="hatiNow"></span></div>
+    <div id="tasks" class="card"><button id="tHead" aria-expanded="true" aria-controls="tList"><span>Tugasan harian</span><b id="tCount"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul id="tList"></ul></div>
+  </div>
+  <div id="menu">
+    <button class="card" id="bSky" aria-pressed="false"><svg viewBox="0 0 28 28"><circle cx="11" cy="11" r="6" fill="#f7b32b"/><path d="M8 23a5 5 0 0 1 .6-10 6.500 6.500 0 0 1 12.300 1.600A4.300 4.300 0 0 1 21 23z" fill="#6cb4dc"/></svg>Cuaca</button>
+    <button class="card" id="bStory"><svg viewBox="0 0 28 28"><path d="M4 6c4-2 7-1 10 1 3-2 6-3 10-1v16c-4-2-7-1-10 1-3-2-6-3-10-1z" fill="#8a5fb0"/><path d="M14 7v16M7 11h4M7 15h4M17 11h4M17 15h4" stroke="#fffdf3" stroke-width="1.800" stroke-linecap="round"/></svg>Cerita</button>
+    <button class="card" id="bBook"><svg viewBox="0 0 28 28"><path d="M3 14c4-7 12-8 17-2l5-4v12l-5-4c-5 6-13 5-17-2z" fill="#2f9e8f"/><circle cx="8.500" cy="12.500" r="1.600" fill="#fffdf3"/></svg>Ikan</button>
+    <button class="card" id="bPhoto"><svg viewBox="0 0 28 28"><path d="M3 8h6l2-3h6l2 3h6v15H3z" fill="#4c8fc4"/><circle cx="14" cy="15" r="5" fill="#fffdf3"/><circle cx="14" cy="15" r="2.800" fill="#24402f"/></svg>Gambar</button>
+    <button class="card" id="bSound" aria-pressed="true"><svg viewBox="0 0 28 28"><path d="M4 11h5l7-6v18l-7-6H4z" fill="#d93a45"/><path id="waves" d="M19 10q3 4 0 8M22 7q6 7 0 14" fill="none" stroke="#24402f" stroke-width="2.400" stroke-linecap="round"/></svg>Bunyi</button>
+  </div>
+  <div id="cam" class="card" role="group" aria-label="Kamera">
+    <button id="bHide" aria-pressed="false" aria-label="Sorok paparan (H)" title="Sorok paparan (H)"><svg viewBox="0 0 28 28"><path d="M3 14c5-8 17-8 22 0-5 8-17 8-22 0z"/><circle cx="14" cy="14" r="3.200"/><path id="slash" d="M5 24L23 4"/></svg></button>
+    <button id="cLeft" aria-label="Pusing kiri (Q)" title="Pusing kiri (Q)"><svg viewBox="0 0 28 28"><path d="M7 9a9 9 0 1 1-2 8M7 3v6h6"/></svg></button>
+    <button id="cRight" aria-label="Pusing kanan (E)" title="Pusing kanan (E)"><svg viewBox="0 0 28 28"><path d="M21 9a9 9 0 1 0 2 8M21 3v6h-6"/></svg></button>
+    <button id="cIn" aria-label="Zum dekat (+)" title="Zum dekat (+)"><svg viewBox="0 0 28 28"><path d="M14 6v16M6 14h16"/></svg></button>
+    <button id="cOut" aria-label="Zum jauh (-)" title="Zum jauh (-)"><svg viewBox="0 0 28 28"><path d="M6 14h16"/></svg></button>
+    <button id="cReset" aria-label="Set semula kamera (0)" title="Set semula kamera (0)"><svg viewBox="0 0 28 28"><path d="M4 10V4h6M18 4h6v6M24 18v6h-6M10 24H4v-6"/><circle cx="14" cy="14" r="2.500"/></svg></button>
+  </div>
+  <div id="sky" class="card" hidden>
+    <label for="hour">Masa<output id="hourOut" for="hour"></output></label>
+    <input id="hour" type="range" min="0" max="24" step="0.050">
+    <div class="row" id="weather"></div>
+    <button id="flow" aria-pressed="true"></button>
+    <button id="cine"></button>
+  </div>
+  <div id="hint" class="card" role="status"></div>
+  <button id="pull" hidden>Tarik!</button>
+  <div id="talk" class="card" hidden aria-live="polite"></div>
+  <div id="catch" class="card" hidden role="dialog" aria-label="Dapat ikan"><div class="fish"></div><h2></h2><p></p><button class="go" id="sell"></button> <button class="no" id="letgo">Lepaskan</button></div>
+  <div id="homebar" class="card"><button id="hArrange">Susun perabot</button><button id="hBuy">Beli perabot</button><button id="hRadio">Radio</button><button id="hSleep">Tidur</button><button id="hUp"></button></div>
+  <div id="gardenbar" class="card"><div id="seeds"></div><div id="gacts"><button id="gBuy">Beli benih</button><button id="gSell" hidden></button></div></div>
+  <div id="arrangebar" class="card"><div id="stored"></div><div id="tools"><button id="aRotate">Pusing</button><button id="aStore">Simpan</button><button id="aUndo">Buat asal</button><button id="aBuy">Beli lagi</button><button id="aDone">Siap</button></div></div>
+  <div id="shop" class="card" hidden role="dialog" aria-label="Kedai"><header><h2>Kedai Ah Seng</h2><button aria-label="Tutup kedai">×</button></header><p><span id="purse"></span> <span id="bought" role="status"></span></p><div class="tabs"><button id="tFurn">Perabot</button><button id="tSeeds">Benih</button></div><ul></ul></div>
+  <div id="book" class="card" hidden role="dialog" aria-label="Buku ikan"><header><h2>Ikan kolam kampung</h2><button aria-label="Tutup buku ikan">×</button></header><ul></ul><h3 id="achN"></h3><ol id="achs"></ol></div>
+  <div id="cerita" class="card" hidden role="dialog" aria-label="Cerita"><header><h2 id="cDay"></h2><button aria-label="Tutup cerita">×</button></header><h3 id="teka"></h3><ul id="board"></ul><h3>Kenapa hati kampung berubah</h3><ul id="sebab"></ul><h3>Geng kau</h3><p id="sides"></p><button class="go" id="cSleep">Tidur sampai pagi</button><h3>Simpanan</h3><p id="sInfo"></p><button class="no" id="sNow">Simpan sekarang</button><h3>Cuba babak sekarang</h3><p>Untuk pratonton je. Pilihan kau tetap ubah cerita.</p><div id="tryout"></div></div>
+  <div id="kal" class="card" hidden role="dialog" aria-label="Kalendar"><header><h2 id="kTitle"></h2><button aria-label="Tutup kalendar">×</button></header><ul id="kGrid"></ul><h3>Apa dah jadi</h3><ul id="kLog"></ul></div>
+  <div id="radio" class="card" hidden role="dialog" aria-label="Radio"><header><h2>Radio lama</h2><button aria-label="Tutup radio">×</button></header><p>Siaran langsung dibuka dalam pemain rasmi stesen. Muzik kampung berhenti sendiri.</p><ul id="stations"></ul><button class="no" id="mToggle">Hentikan muzik kampung</button></div>
+  <div id="firebar" class="card" hidden><div><b id="hpText"></b><div id="hpBar"><i id="hp"></i></div></div><button class="go" id="fThrow">Simbah air!</button></div>
+  <div id="story" class="card" hidden role="dialog" aria-live="polite"><b></b><p></p><div id="opts"></div></div>
+  <button id="skip">Langkau</button>
+  <div id="toast" class="card" hidden role="status"></div>
+  <div id="saved" role="status">Dah simpan</div>
+  <div id="ending" hidden role="dialog"><div class="card"><h2></h2><p></p><ul></ul><button class="go" id="eGo">Terus tinggal di kampung</button> <button class="no" id="eNew">Mula cerita baru</button></div></div>
+</div>
+<form id="title" hidden autocomplete="off"><h1>Kampungku</h1><p id="sub">Mesej dari Tok: “TOK DAH NAZAK. BALIK CEPAT.”</p><button type="button" class="go" id="resume" hidden></button><button type="button" class="no" id="fresh" hidden>Mula cerita baru</button><div id="newGame"><label for="nama">Nama panggilan kau</label><div id="who"><input id="nama" type="text" maxlength="14" placeholder="Contoh: Mira" enterkeyhint="go" spellcheck="false"><button class="go" id="start">Balik kampung</button></div><div id="namaHint" role="alert"></div></div></form>
+<div id="fade"></div>
+<div id="load"><span>Tengah bina kampung…</span><div><i></i></div></div>
+<script>
+{
+  const say = t => { const l = document.getElementById('load'); l.hidden = false; l.textContent = t; };
+  // Shows real progress and lets the screen repaint between steps
+  const step = (n, t) => { const l = document.getElementById('load'); l.querySelector('span').textContent = t; l.querySelector('i').style.width = n + '%'; return new Promise(r => requestAnimationFrame(() => setTimeout(r)) && setTimeout(r, 120)); };
+  const src = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = () => { performance.mark(s); setTimeout(ok); }; e.onerror = () => no(new Error('Could not load ' + s)); document.body.append(e); });
+  addEventListener('error', e => { if (!window.kampung) say('Game tak dapat dimulakan: ' + e.message); });
+  const font = Promise.race([document.fonts.load('800 20px "Baloo 2"').catch(() => 0), new Promise(r => setTimeout(r, 900))]);
+  src('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(() => font)
+    .then(() => step(30, 'Tanam pokok, bina rumah…')).then(() => src('js/jiran.js')).then(() => src('js/world.js')).then(() => step(65, 'Panggil jiran dan ayam…')).then(() => src('js/actors.js')).then(() => src('js/garden.js')).then(() => src('js/house.js')).then(() => src('js/kalendar.js')).then(() => src('js/rumahtok.js')).then(() => src('js/story.js')).then(() => src('js/cerita.js')).then(() => src('js/hati.js')).then(() => src('js/simpan.js')).then(() => src('js/babak.js')).then(() => src('js/music.js')).then(() => src('js/look.js')).then(() => step(85, 'Tok tengah goreng keropok…')).then(() => src('js/game.js'))
+    .catch(e => say(e.message + '. Semak sambungan internet, lepas tu muat semula.'));
+}
+</script>
+</body>
+</html>
